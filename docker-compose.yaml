@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-h12:/data/db
+    networks:
+      - mern-h123
+
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    ports:
+      - "5000:5000" 
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      - mongodb 
+    networks:
+      - mern-h123
+
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - mern-h123
+
+volumes:
+  mongo-h12:
+networks:
+  mern-h123:
+    driver: bridge
